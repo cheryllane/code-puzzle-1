@@ -1,12 +1,3 @@
-def GetTrafficFromOneNode(AllNodes, CityNode, RootNode):
-    def filter_originating_node(node):
-        return node != CityNode
-
-    b = list(filter(filter_originating_node, AllNodes[RootNode]))
-    print(AllNodes, CityNode, RootNode, b)
-    return b
-
-
 def follow_tree(all_nodes, previous_node, current_node, node_list):
     def filter_originating_node(node):
         return node != previous_node
@@ -37,58 +28,35 @@ def CityTraffic(strArr):
 
     # first, convert the strings into something readable
     # could use a lambda, add later
-    CityNodesDetails = {}
+    city_nodes_details = {}
 
-    for CityNodeString in strArr:
-        CityNode = CityNodeString.split(':')
+    for city_node_string in strArr:
+        city_node = city_node_string.split(':')
 
-        ChildNodeList = []
+        child_node_list = []
 
-        for node in CityNode[1].strip('[]').split(','):
-            ChildNodeList.append(int(node))
+        for node in city_node[1].strip('[]').split(','):
+            child_node_list.append(int(node))
 
-        CityNodesDetails[int(CityNode[0])] = ChildNodeList
+        city_nodes_details[int(city_node[0])] = child_node_list
 
-    print(CityNodesDetails)
+    print(city_nodes_details)
 
-    CityNodeTraffic = {}
+    city_node_traffic = {}
 
     # for each node attached, find each node in that direction and add that all together
-    for CityNode, RootNodes in CityNodesDetails.items():
-        Traffic = []  # For each direction, get the total, then we can take the max later
+    for city_node, root_nodes in city_nodes_details.items():
+        traffic = []  # For each direction, get the total, then we can take the max later
 
         # for each rootnode, follow the tree
-        for node in RootNodes:
-            Traffic.append(follow_tree(all_nodes=CityNodesDetails, previous_node=node, current_node=node, node_list=[]))
+        for node in root_nodes:
+            traffic.append(follow_tree(all_nodes=city_nodes_details, previous_node=node, current_node=node, node_list=[]))
 
-        # for RootNode in RootNodes:
-        #     AttachedNodes = [RootNode]
-        #     NodesToCheck = []
-        #
-        #     def isnt_already_attached(a):
-        #         return a not in AttachedNodes
-        #
-        #     # for each root node, traverse the tree and get total, ignore the CityNode
-        #     NodesToCheck.extend(list(filter(isnt_already_attached,
-        #                                     GetTrafficFromOneNode(CityNodesDetails, CityNode, RootNode))))
-        #
-        #     # while len(NewNodeList) > 0:
-        #     for Node in NodesToCheck:
-        #         print("Node: ", Node)
-        #         AttachedNodes.append(Node)
-        #         NewNodeList = GetTrafficFromOneNode(CityNodesDetails, RootNode, Node)
-        #
-        #     Traffic.append(sum(AttachedNodes))
-        #
-        #     # while the
+        print("Traffic", traffic)
 
-        print("Traffic", Traffic)
+        city_node_traffic[city_node] = max(traffic)  # total of connected nodes
 
-        # CityNode
-
-        CityNodeTraffic[CityNode] = max(Traffic)  # total of connected nodes
-
-    return CityNodeTraffic
+    return city_node_traffic
 
 
 # keep this function call here
